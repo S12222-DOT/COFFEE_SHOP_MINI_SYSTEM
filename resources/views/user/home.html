@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrewHub Coffee Menu</title>
+
+  <!-- Bootstrap + Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    body {
+      background: linear-gradient(to bottom right, #fff8f0, #f0ebe1);
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    .navbar {
+      background-color: #fdfaf6;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      padding: 10px 20px;
+      z-index: 1050;
+    }
+    .navbar-brand img {
+      height: 45px;
+      width: 45px;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    .nav-link {
+      color: #5a3825 !important;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .nav-link:hover {
+      color: #c49b66 !important;
+      text-decoration: none;
+    }
+
+    .cart-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background-color: #dc3545;
+      color: white;
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    /* Sidebar */
+    aside {
+      background: linear-gradient(180deg, hsl(0, 0%, 100%), hsl(20, 3%, 82%));
+      color: #fff;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    aside h2 {
+      color: #f8e4c8;
+      letter-spacing: 1px;
+    }
+
+    aside p {
+      color: #e0c9a6;
+      font-size: 0.9rem;
+    }
+
+    aside a.btn {
+      border: 1px solid #d2b48c;
+      color: #fff;
+      background-color: transparent;
+      transition: 0.3s ease-in-out;
+    }
+
+    aside a.btn:hover {
+      background-color: #d2b48c;
+      color: #3b2416 !important;
+    }
+
+    /* Menu Section */
+    .menu-section {
+      background-color: #ffffff;
+      border-radius: 12px;
+      padding: 30px;
+      margin: 30px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .menu-card {
+      background-color: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      padding: 15px;
+      text-align: center;
+      transition: transform 0.2s ease-in-out;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .menu-card img {
+      height: 130px;
+      width: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .menu-card.hidden {
+      display: none;
+    }
+
+    .btn-add {
+      background-color: #8b5e3c;
+      color: #fff;
+      border: none;
+    }
+
+    .btn-add:hover {
+      background-color: #6d4226;
+    }
+
+    .price {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #8b5e3c;
+      margin: 8px 0;
+    }
+
+    /* Cart Modal */
+    .cart-item {
+      border-bottom: 1px solid #eee;
+      padding: 10px 0;
+    }
+
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+
+    .empty-cart {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+
+    /* Responsive */
+    @media (max-width: 991px) {
+      aside {
+        display: none;
+      }
+      .offcanvas-body aside {
+        display: block;
+        min-height: auto;
+        padding: 1.5rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container-fluid">
+      <!-- Sidebar Toggle Button (Mobile) -->
+      <button class="btn btn-outline-secondary d-lg-none me-2" type="button" 
+              data-bs-toggle="offcanvas" 
+              data-bs-target="#sidebarOffcanvas" 
+              aria-controls="sidebarOffcanvas">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <!-- Logo -->
+      <a class="navbar-brand" href="#">
+        <img src="https://c8.alamy.com/comp/M61H2M/small-shop-mini-market-single-flat-vector-icon-striped-awning-and-M61H2M.jpg" alt="Coffee Logo" />
+      </a>
+
+      <!-- Search Bar -->
+      <form class="d-flex mx-auto w-50" onsubmit="return false;">
+        <div class="input-group rounded-pill border border-secondary-subtle shadow-sm overflow-hidden">
+          <span class="input-group-text bg-white">
+            <i class="fa-solid fa-magnifying-glass text-muted"></i>
+          </span>
+          <input type="search" id="searchInput" class="form-control" placeholder="Search coffee and more..." aria-label="Search" />
+        </div>
+      </form>
+
+      <!-- Right Menu -->
+      <div class="d-flex align-items-center">
+        <a href="#" class="nav-link me-3"><i class="fa-solid fa-user"></i> Account</a>
+        <a href="#" class="nav-link me-3"><i class="fa-solid fa-box"></i> Orders</a>
+        <a href="#" class="nav-link me-3"><i class="fa-solid fa-heart"></i> Favorites</a>
+        <a href="#" class="nav-link position-relative" data-bs-toggle="modal" data-bs-target="#cartModal">
+          <i class="fa-solid fa-cart-shopping"></i> Cart
+          <span id="cartBadge" class="cart-badge" style="display: none;">0</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar (Desktop View) -->
+      <aside class="col-lg-2 d-none d-lg-block text-center">
+        <div class="w-100 py-3">
+          <img src="https://cdn-icons-png.flaticon.com/512/924/924514.png" alt="Coffee Logo" class="w-25 mb-2 rounded-circle border border-light shadow-sm" />
+          <h2 class="mb-0 fw-bold">BrewHub</h2>
+          <p>Fresh Coffee Everyday ☕</p>
+        </div>
+
+        <ul class="list-unstyled mt-4">
+          <a href="#" class="btn w-100 my-1"><li><i class="bi bi-house-door-fill me-2"></i> Dashboard</li></a>
+          <a href="#" class="btn w-100 my-1"><li><i class="bi bi-cup-hot-fill me-2"></i> Orders</li></a>
+          <a href="#" class="btn w-100 my-1"><li><i class="bi bi-list-ul me-2"></i> Menu Items</li></a>
+          <a href="#" class="btn w-100 my-1"><li><i class="bi bi-people-fill me-2"></i> Customers</li></a>
+          <a href="#" class="btn w-100 my-1"><li><i class="bi bi-truck me-2"></i> Suppliers</li></a>
+        </ul>
+
+        <div class="mt-4">
+          <button class="btn btn-danger px-4 fw-bold"><i class="bi bi-box-arrow-left"></i> Logout</button>
+        </div>
+      </aside>
+
+      <!-- Offcanvas Sidebar (Mobile View) -->
+      <div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarOffcanvas" aria-labelledby="sidebarOffcanvasLabel">
+        <div class="offcanvas-header">
+          <h5 class="offcanvas-title" id="sidebarOffcanvasLabel">BrewHub Menu</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body p-0">
+          <aside class="text-center">
+            <div class="w-100 py-3">
+              <img src="https://cdn-icons-png.flaticon.com/512/924/924514.png" alt="Coffee Logo" class="w-25 mb-2 rounded-circle border border-light shadow-sm" />
+              <h2 class="mb-0 fw-bold">BrewHub</h2>
+              <p>Fresh Coffee Everyday ☕</p>
+            </div>
+
+            <ul class="list-unstyled mt-4">
+              <a href="#" class="btn w-100 my-1"><li><i class="bi bi-house-door-fill me-2"></i> Dashboard</li></a>
+              <a href="#" class="btn w-100 my-1"><li><i class="bi bi-cup-hot-fill me-2"></i> Orders</li></a>
+              <a href="#" class="btn w-100 my-1"><li><i class="bi bi-list-ul me-2"></i> Menu Items</li></a>
+              <a href="#" class="btn w-100 my-1"><li><i class="bi bi-people-fill me-2"></i> Customers</li></a>
+              <a href="#" class="btn w-100 my-1"><li><i class="bi bi-truck me-2"></i> Suppliers</li></a>
+            </ul>
+
+            <div class="mt-4">
+              <button class="btn btn-danger px-4 fw-bold"><i class="bi bi-box-arrow-left"></i> Logout</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <main class="col-12 col-lg-10">
+        <ul class="nav nav-tabs justify-content-center mt-3 bg-white shadow-sm">
+          <li class="nav-item"><a class="nav-link active" href="#" data-category="all">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" data-category="coffee">Coffees</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" data-category="tea">Teas</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" data-category="drink">Drinks</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" data-category="frappuccino">Frappuccino®</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" data-category="food">Food</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" data-category="rewards">Rewards</a></li>
+        </ul>
+
+        <section class="menu-section">
+          <h3 class="text-center text-success fw-bold mb-4">Popular Coffees ☕</h3>
+          <div class="row" id="menuContainer">
+            <div class="col-6 col-md-4 col-lg-3 mb-4">
+              <div class="menu-card" data-category="coffee" data-name="Caffè Americano" data-price="3.95">
+                <img src="https://globalassets.starbucks.com/digitalassets/products/bev/SBX20210406_CaffeAmericano.jpg" alt="Americano" />
+                <h6 class="mt-2 fw-bold">Caffè Americano</h6>
+                <p class="small text-muted">Rich espresso with hot water.</p>
+                <p class="price">$3.95</p>
+                <button class="btn btn-add w-100" onclick="addToCart('Caffè Americano', 3.95)">Add to Cart</button>
+              </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3 mb-4">
+              <div class="menu-card" data-category="coffee" data-name="Cappuccino" data-price="4.45">
+                <img src="https://globalassets.starbucks.com/digitalassets/products/bev/SBX20220324_Cappuccino.jpg" alt="Cappuccino" />
+                <h6 class="mt-2 fw-bold">Cappuccino</h6>
+                <p class="small text-muted">Espresso with foamed milk.</p>
+                <p class="price">$4.45</p>
+                <button class="btn btn-add w-100" onclick="addToCart('Cappuccino', 4.45)">Add to Cart</button>
+              </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3 mb-4">
+              <div class="menu-card" data-category="coffee" data-name="Caffè Latte" data-price="4.75">
+                <img src="https://globalassets.starbucks.com/digitalassets/products/bev/SBX20211029_Latte.jpg" alt="Latte" />
+                <h6 class="mt-2 fw-bold">Caffè Latte</h6>
+                <p class="small text-muted">Smooth espresso and steamed milk.</p>
+                <p class="price">$4.75</p>
+                <button class="btn btn-add w-100" onclick="addToCart('Caffè Latte', 4.75)">Add to Cart</button>
+              </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3 mb-4">
+              <div class="menu-card" data-category="coffee" data-name="Caffè Mocha" data-price="5.25">
+                <img src="https://globalassets.starbucks.com/digitalassets/products/bev/SBX20220323_Mocha.jpg" alt="Mocha" />
+                <h6 class="mt-2 fw-bold">Caffè Mocha</h6>
+                <p class="small text-muted">Espresso, chocolate & whipped cream.</p>
+                <p class="price">$5.25</p>
+                <button class="btn btn-add w-100" onclick="addToCart('Caffè Mocha', 5.25)">Add to Cart</button>
+              </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3 mb-4">
+              <div class="menu-card" data-category="tea" data-name="Green Tea" data-price="2.95">
+                <img src="https://globalassets.starbucks.com/digitalassets/products/bev/SBX20190617_EmperorsCloudsAndMist.jpg" alt="Green Tea" />
+                <h6 class="mt-2 fw-bold">Green Tea</h6>
+                <p class="small text-muted">Refreshing green tea blend.</p>
+                <p class="price">$2.95</p>
+                <button class="btn btn-add w-100" onclick="addToCart('Green Tea', 2.95)">Add to Cart</button>
+              </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3 mb-4">
+              <div class="menu-card" data-category="frappuccino" data-name="Caramel Frappuccino" data-price="5.95">
+                <img src="https://globalassets.starbucks.com/digitalassets/products/bev/SBX20190607_CaramelFrappuccinoBlendedBeverage.jpg" alt="Caramel Frappuccino" />
+                <h6 class="mt-2 fw-bold">Caramel Frappuccino</h6>
+                <p class="small text-muted">Blended coffee with caramel.</p>
+                <p class="price">$5.95</p>
+                <button class="btn btn-add w-100" onclick="addToCart('Caramel Frappuccino', 5.95)">Add to Cart</button>
+              </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3 mb-4">
+              <div class="menu-card" data-category="food" data-name="Blueberry Muffin" data-price="3.45">
+                <img src="https://globalassets.starbucks.com/digitalassets/products/food/BlueberryMuffin_2.jpg" alt="Blueberry Muffin" />
+                <h6 class="mt-2 fw-bold">Blueberry Muffin</h6>
+                <p class="small text-muted">Fresh baked with blueberries.</p>
+                <p class="price">$3.45</p>
+                <button class="btn btn-add w-100" onclick="addToCart('Blueberry Muffin', 3.45)">Add to Cart</button>
+              </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3 mb-4">
+              <div class="menu-card" data-category="food" data-name="Croissant" data-price="2.95">
+                <img src="https://globalassets.starbucks.com/digitalassets/products/food/ButterCroissant_2.jpg" alt="Croissant" />
+                <h6 class="mt-2 fw-bold">Butter Croissant</h6>
+                <p class="small text-muted">Flaky and buttery pastry.</p>
+                <p class="price">$2.95</p>
+                <button class="btn btn-add w-100" onclick="addToCart('Croissant', 2.95)">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Cart Modal -->
+  <div class="modal fade" id="cartModal" tabindex="-1" aria-labelledby="cartModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="cartModalLabel"><i class="fa-solid fa-cart-shopping me-2"></i>Your Cart</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="cartItems">
+          <div class="empty-cart">
+            <i class="fa-solid fa-cart-shopping fa-3x mb-3 text-muted"></i>
+            <p>Your cart is empty</p>
+          </div>
+        </div>
+        <div class="modal-footer d-flex justify-content-between">
+          <div>
+            <strong>Total: <span id="cartTotal">$0.00</span></strong>
+          </div>
+          <div>   
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-success" onclick="checkout()">Checkout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+        </section>
+      </main>
+      
+
+    </div>
+  </div>
+
+  <!-- >>>>>>>>>>>>>>ORDER<<<<<<<<<<<<<<<<<<< -->
+  <section class="menu-section">
+    <h3 class="text-center text-primary fw-bold mb-4">Coffee Type Management ☕</h3>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle text-center">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Type</th>
+            <th>Added By</th>
+            <th>Created At</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="align-middle">
+            <td>1</td>
+            <td>Espresso</td>
+            <td>Add by : <span class="text-success fw-bold">Admin</span></td>
+            <td>
+              <span class="bg-secondary-subtle text-secondary rounded-3 fw-medium px-1">
+                Data was created : 2025-10-17
+              </span>
+            </td>
+            <td>
+              <button title="Edit Data" class="btn btn-outline-dark btn-edit" data-bs-toggle="modal" data-bs-target="#updateTypeModal">
+                <i class="bi bi-pen-fill"></i>
+              </button>
+              <button class="btn btn-outline-danger btn-delete" data-bs-toggle="modal" data-bs-target="#deleteType">
+                <i class="bi bi-trash3-fill"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+<!-- Update Type Modal -->
+<div class="modal fade" id="updateTypeModal" tabindex="-1" aria-labelledby="updateTypeModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="updateTypeModalLabel">Edit Coffee Type</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form>
+          <div class="mb-3">
+            <label for="typeName" class="form-label">Type Name</label>
+            <input type="text" class="form-control" id="typeName" placeholder="Enter coffee type">
+          </div>
+          <button type="submit" class="btn btn-success">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Type Modal -->
+<div class="modal fade" id="deleteType" tabindex="-1" aria-labelledby="deleteTypeLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title" id="deleteTypeLabel">Delete Confirmation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete this type?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>  
+</div>
+  </section>
+  <!-- >>>>>>>>>>>>>>ORDER<<<<<<<<<<<<<<<<<<< -->
+
+
+<!-- >>>>>>>>>>MENU ITEM<<<<<<<<<<<<<<< -->
+<section class="menu-section">
+  <h3 class="text-center text-primary fw-bold mb-4">Menu Items Management ☕</h3>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle text-center">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Type</th>
+          <th>Added By</th>
+          <th>Created At</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="align-middle">
+          <td>1</td>
+          <td>Caffè Americano</td>
+          <td><span class="text-success fw-bold">Admin</span></td>
+          <td><span class="bg-secondary-subtle text-secondary rounded-3 fw-medium px-1">2025-10-17</span></td>
+          <td>
+            <button title="Edit" class="btn btn-outline-dark btn-edit" data-bs-toggle="modal" data-bs-target="#updateTypeModal">
+              <i class="bi bi-pen-fill"></i>
+            </button>
+            <button class="btn btn-outline-danger btn-delete" data-bs-toggle="modal" data-bs-target="#deleteType">
+              <i class="bi bi-trash3-fill"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+        
+  </div> 
+</section>
+
+<!-- >>>>>>>>>>>>MENU ITEM<<<<<<<<<<<<<<<<<<<<< -->
+      
+
+        
+<!-- >>>>>>>>>>>>>>CUSTOMER<<<<<<<<<<<<<<  -->
+    
+  <section class="menu-section">
+    <h3 class="text-center text-primary fw-bold mb-4">Customers ☕</h3>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle text-center">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Avatar</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+         
+          <tr>
+            <td>2</td>
+            <td><img src="https://randomuser.me/api/portraits/men/45.jpg" alt="Customer" class="rounded-circle" width="40"></td>
+            <td>James Smith</td>
+            <td>james.smith@email.com</td>
+            <td>+1 555 987 654</td>
+            <td>
+              <button class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#viewModal" data-id="1">
+                <i class="bi bi-eye-fill"></i>
+              </button>
+              <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal" data-id="1">
+                <i class="bi bi-trash3-fill"></i>
+              </button>
+              <!-- View Details Modal -->
+                <div class="modal fade" id="viewModal" tabindex="-1" aria-hidden="true">
+                  <div class="modal-dialog">
+                    <div class="modal-content">
+                      <div class="modal-header">
+                        <h5 class="modal-title">View Details</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                      </div>
+                      <div class="modal-body" id="viewModalBody">
+                        <!-- JS will populate details here -->
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Delete Confirmation Modal -->
+                <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+                  <div class="modal-dialog">
+                    <div class="modal-content">
+                      <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">Confirm Delete</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                      </div>
+                      <div class="modal-body">Are you sure you want to delete this record?</div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+            </td>
+          </tr>
+          
+          
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <!-- >>>>>>>>>>>>>>CUSTOMER<<<<<<<<<<<<<<  -->
+
+
+<!-- >>>>>>>>SUPPLIERS <<<<<<<<<<<<-->
+  <section class="menu-section">
+    <h3 class="text-center text-primary fw-bold mb-4">Suppliers 📦</h3>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle text-center">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Logo</th>
+            <th>Name</th>
+            <th>Contact Person</th>
+            <th>Phone</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td><img src="https://via.placeholder.com/50" alt="Supplier Logo" class="rounded" width="40"></td>
+            <td>Star Coffee Beans</td>
+            <td>Anna White</td>
+            <td>+1 555 111 222</td>
+            <td>
+              
+                <!-- Eye Button: View Details -->
+                <button class="btn btn-outline-dark btn-sm" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#viewModal" 
+                        data-id="1">
+                  <i class="bi bi-eye-fill"></i>
+                </button>
+              
+                <!-- Trash Button: Delete -->
+                <button class="btn btn-outline-danger btn-sm" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#deleteModal" 
+                        data-id="1">
+                  <i class="bi bi-trash3-fill"></i>
+                </button>
+                <div class="modal fade" id="viewModal" tabindex="-1" aria-hidden="true">
+                  <div class="modal-dialog">
+                    <div class="modal-content">
+                      <div class="modal-header">
+                        <h5 class="modal-title">View Details</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                      </div>
+                      <div class="modal-body" id="viewModalBody">
+                        <!-- JS fills this dynamically -->
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+                  <div class="modal-dialog">
+                    <div class="modal-content">
+                      <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">Confirm Delete</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                      </div>
+                      <div class="modal-body">Are you sure you want to delete this record?</div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                
+
+              
+              
+            </td>
+          </tr>
+         
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <!-- >>>>>>>>SUPPLIERS <<<<<<<<<<<<-->
+  
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    // Cart management
+    let cart = [];
+
+    function addToCart(name, price) {
+      const existingItem = cart.find(item => item.name === name);
+      
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({ name, price, quantity: 1 });
+      }
+      
+      updateCart();
+      showToast(`${name} added to cart!`);
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCart();
+    }
+
+    function updateQuantity(index, change) {
+      cart[index].quantity += change;
+      if (cart[index].quantity <= 0) {
+        removeFromCart(index);
+      } else {
+        updateCart();
+      }
+    }
+
+    function updateCart() {
+      const cartBadge = document.getElementById('cartBadge');
+      const cartItems = document.getElementById('cartItems');
+      const cartTotal = document.getElementById('cartTotal');
+      
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      
+      // Update badge
+      if (totalItems > 0) {
+        cartBadge.textContent = totalItems;
+        cartBadge.style.display = 'block';
+      } else {
+        cartBadge.style.display = 'none';
+      }
+      
+      // Update cart items
+      if (cart.length === 0) {
+        cartItems.innerHTML = `
+          <div class="empty-cart">
+            <i class="fa-solid fa-cart-shopping fa-3x mb-3 text-muted"></i>
+            <p>Your cart is empty</p>
+          </div>
+        `;
+      } else {
+        cartItems.innerHTML = cart.map((item, index) => `
+          <div class="cart-item d-flex justify-content-between align-items-center">
+            <div>
+              <strong>${item.name}</strong>
+              <div class="text-muted small">$${item.price.toFixed(2)} each</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity(${index}, -1)">-</button>
+              <span class="fw-bold">${item.quantity}</span>
+              <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity(${index}, 1)">+</button>
+              <button class="btn btn-sm btn-danger ms-2" onclick="removeFromCart(${index})">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+      
+      // Update total
+      cartTotal.textContent = `$${totalPrice.toFixed(2)}`;
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert('Your cart is empty!');
+        return;
+      }
+      
+      alert(`Order placed! Total: $${cart.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2)}\n\nThank you for your order!`);
+      cart = [];
+      updateCart();
+      
+      const modal = bootstrap.Modal.getInstance(document.getElementById('cartModal'));
+      modal.hide();
+    }
+
+    // Search functionality
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('input', function(e) {
+      const searchTerm = e.target.value.toLowerCase();
+      const menuCards = document.querySelectorAll('.menu-card');
+      
+      menuCards.forEach(card => {
+        const name = card.getAttribute('data-name').toLowerCase();
+        if (name.includes(searchTerm)) {
+          card.parentElement.style.display = 'block';
+        } else {
+          card.parentElement.style.display = 'none';
+        }
+      });
+    });
+
+    // Category filtering
+    const navLinks = document.querySelectorAll('.nav-tabs .nav-link');
+    navLinks.forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Update active state
+        navLinks.forEach(l => l.classList.remove('active'));
+        this.classList.add('active');
+        
+        const category = this.getAttribute('data-category');
+        const menuCards = document.querySelectorAll('.menu-card');
+        
+        menuCards.forEach(card => {
+          const cardCategory = card.getAttribute('data-category');
+          if (category === 'all' || cardCategory === category) {
+            card.parentElement.style.display = 'block';
+          } else {
+            card.parentElement.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    // Toast notification
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'position-fixed bottom-0 end-0 p-3';
+      toast.style.zIndex = '9999';
+      toast.innerHTML = `
+        <div class="toast show" role="alert">
+          <div class="toast-header bg-success text-white">
+            <i class="fa-solid fa-check-circle me-2"></i>
+            <strong class="me-auto">Success</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+          </div>
+          <div class="toast-body">
+            ${message}
+          </div>
+        </div>
+      `;
+      
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+
+  </script>
+</body>
+</html>
